@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>180-Day Fitness & Study Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--text:#eef4ff;--muted:#a8b6ca;--accent:#72e0b1;--line:#2b3b54;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2c);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 16px;max-width:760px;margin:auto}h1{font-size:25px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);font-size:14px}
+main{max-width:760px;margin:auto;padding:0 14px 40px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button,select,input{font:inherit}button{background:var(--accent);color:#092016;border:0;border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.danger{background:#512c37;color:#ffe9ed}
+input[type=date],input[type=number],input[type=text],select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
+input[type=checkbox]{width:19px;height:19px;accent-color:#72e0b1}
+label.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+label.check:last-child{border-bottom:0}
+.small{font-size:13px;color:var(--muted)}.stat{font-size:25px;font-weight:800}.progress{height:10px;background:#26364d;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;background:var(--accent);width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:6px}.field input{width:100%}
+.tabs{display:flex;gap:8px;overflow:auto;margin:10px 0}.tabs button{white-space:nowrap}
+.daytitle{font-weight:800;font-size:18px}.badge{background:#203d39;color:#9ff1ce;border-radius:30px;padding:5px 9px;font-size:12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:18px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101827">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+\n</head>
+<body>
+<header>
+ <div class="row"><div><h1>180-Day Fitness & Study Tracker</h1><div class="sub">सिर्फ exercise, diet, sleep और study — कोई sports tracker नहीं।</div></div><span class="badge">6 MONTHS</span></div>
+</header>
+<main>
+ <section class="card">
+  <div class="row"><div><div class="small">आज की तारीख</div><div class="daytitle" id="dayLabel">Day 1 / 180</div></div><input id="datePicker" type="date"></div>
+  <div class="progress"><div class="bar" id="overallBar"></div></div>
+  <div class="row"><span class="small" id="overallText">आज की completion: 0%</span><span class="small" id="savedText">इस डिवाइस पर सेव होगा</span></div>
+  <div class="tabs"><button class="secondary" id="prevBtn">← पिछला दिन</button><button class="secondary" id="todayBtn">आज</button><button class="secondary" id="nextBtn">अगला दिन →</button></div>
+ </section>
+
+ <section class="card">
+  <h2>🏋️ Exercise Tracker</h2>
+  <div class="small">सिर्फ उतना ही करो जितना आराम से और सही तरीके से कर पाओ। दर्द या चक्कर हो तो रुक जाओ।</div>
+  <div id="exerciseList"></div>
+ </section>
+
+ <section class="card">
+  <h2>🥗 Diet Tracker</h2>
+  <label class="check"><input type="checkbox" data-key="breakfast"> सुबह का खाना: Oats + दूध + केला (या पौष्टिक नाश्ता)</label>
+  <label class="check"><input type="checkbox" data-key="lunch"> दोपहर: रोटी/चावल + दाल/सोया + सब्जी + दही</label>
+  <label class="check"><input type="checkbox" data-key="dinner"> रात: रोटी + सब्जी/दाल + दूध</label>
+  <label class="check"><input type="checkbox" data-key="enoughFood"> दिनभर पर्याप्त खाना खाया</label>
+  <label class="check"><input type="checkbox" data-key="water"> दिनभर नियमित पानी पिया</label>
+  <div class="small" style="margin-top:8px">डाइट को भूख के अनुसार रखें; खाना छोड़कर या जबरदस्ती खाकर लक्ष्य पूरा न करें।</div>
+ </section>
+
+ <section class="card">
+  <h2>😴 Sleep Tracker</h2>
+  <div class="grid">
+   <div class="field"><label for="sleepHours">कितने घंटे सोए?</label><input id="sleepHours" type="number" min="0" max="24" step="0.5" placeholder="जैसे 8.5"></div>
+   <div class="field"><label for="sleepQuality">नींद कैसी रही?</label><select id="sleepQuality"><option value="">चुनें</option><option>अच्छी</option><option>ठीक-ठाक</option><option>कम/टूटी हुई</option></select></div>
+  </div>
+  <div class="small" style="margin-top:8px">किशोरों के लिए आमतौर पर 8–10 घंटे नींद का लक्ष्य रखें।</div>
+ </section>
+
+ <section class="card">
+  <h2>📚 Study Tracker</h2>
+  <div class="grid">
+   <div class="field"><label for="studyHours">आज कितने घंटे पढ़ाई की?</label><input id="studyHours" type="number" min="0" max="24" step="0.25" placeholder="जैसे 4"></div>
+   <div class="field"><label for="studyMinutes">अतिरिक्त मिनट</label><input id="studyMinutes" type="number" min="0" max="59" step="1" placeholder="जैसे 30"></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label for="studyNote">आज क्या पढ़ा? (वैकल्पिक)</label><input id="studyNote" type="text" placeholder="जैसे Maths और Science"></div>
+ </section>
+
+ <section class="card">
+  <h2>📝 आज की छोटी रिपोर्ट</h2>
+  <div class="field"><label for="note">नोट्स / आज कैसा महसूस हुआ?</label><input id="note" type="text" placeholder="वैकल्पिक"></div>
+  <div class="row" style="margin-top:14px"><button id="saveBtn">आज का डेटा सेव करो</button><button class="secondary" id="clearBtn">इस दिन का डेटा साफ़</button></div>
+  <div class="small" id="status" style="margin-top:10px">डेटा इसी browser/device में सेव होता है।</div>
+ </section>
+
+ <section class="card">
+  <h2>📈 6 महीने की Progress</h2>
+  <div class="grid">
+   <div><div class="small">ट्रैक किए गए दिन</div><div class="stat" id="trackedDays">0 / 180</div></div>
+   <div><div class="small">औसत पढ़ाई</div><div class="stat" id="avgStudy">0h</div></div>
+   <div><div class="small">औसत नींद</div><div class="stat" id="avgSleep">0h</div></div>
+   <div><div class="small">Exercise ticks</div><div class="stat" id="exerciseTotal">0</div></div>
+  </div>
+  <div class="progress"><div class="bar" id="sixMonthBar"></div></div>
+  <div class="small" id="sixMonthText">180 दिनों की प्रगति यहाँ दिखेगी।</div>
+  <div class="row" style="margin-top:14px"><button class="secondary" id="exportBtn">Backup डाउनलोड (CSV)</button><button class="secondary" id="backupBtn">Backup JSON</button></div>
+ </section>
+ <footer>अपना डेटा सुरक्षित रखने के लिए समय-समय पर Backup डाउनलोड कर लो। Browser data clear करने पर सेव किया डेटा मिट सकता है।</footer>
+</main>
+<script>
+const EXERCISES = [
+ ["pushups","Push-ups","आरामदायक reps"],
+ ["squats","Squats","आरामदायक reps"],
+ ["lunges","Lunges","हर पैर के reps"],
+ ["plank","Plank","सेकंड"],
+ ["gluteBridge","Glute Bridge","reps"],
+ ["jumpingJacks","Jumping Jacks","reps"],
+ ["stretching","Stretching","मिनट"]
+];
+const $ = id => document.getElementById(id);
+const today = new Date(); today.setHours(0,0,0,0);
+const dateISO = d => {const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+let selected = dateISO(today);
+let data = {};
+try { data = JSON.parse(localStorage.getItem("fitnessStudy180") || "{}"); } catch(e) { data={}; }
+const exList = $("exerciseList");
+EXERCISES.forEach(([key,name,unit])=>{
+ const label=document.createElement("label");label.className="check";
+ label.innerHTML=`<input type="checkbox" data-key="${key}"><span style="flex:1">${name}</span><span class="small">${unit}</span>`;
+ exList.appendChild(label);
+});
+function blank(){return {checks:{},sleepHours:"",sleepQuality:"",studyHours:"",studyMinutes:"",studyNote:"",note:""}}
+function readForm(){
+ const v=blank();
+ document.querySelectorAll('input[type=checkbox][data-key]').forEach(el=>v.checks[el.dataset.key]=el.checked);
+ ["sleepHours","sleepQuality","studyHours","studyMinutes","studyNote","note"].forEach(k=>v[k]=$(k).value);
+ return v;
+}
+function apply(v){
+ document.querySelectorAll('input[type=checkbox][data-key]').forEach(el=>el.checked=!!(v.checks||{})[el.dataset.key]);
+ ["sleepHours","sleepQuality","studyHours","studyMinutes","studyNote","note"].forEach(k=>$(k).value=v[k]??"");
+ updateCompletion();
+}
+function save(silent=false){data[selected]=readForm();localStorage.setItem("fitnessStudy180",JSON.stringify(data));$("status").textContent="सेव हो गया ✓";renderStats();if(!silent)setTimeout(()=>$("status").textContent="डेटा इसी browser/device में सेव होता है।",1800);}
+function load(){const v=data[selected]||blank();apply(v);const d=new Date(selected+"T00:00:00");const start=new Date(today);start.setDate(start.getDate()-0);const diff=Math.floor((d-start)/(86400000));$("dayLabel").textContent=diff>=0&&diff<180?`Day ${diff+1} / 180`:`Selected date`; $("datePicker").value=selected;updateCompletion();}
+function updateCompletion(){
+ const checks=[...document.querySelectorAll('input[type=checkbox][data-key]')];
+ const ticked=checks.filter(x=>x.checked).length;
+ const sleep=Number($("sleepHours").value)>0, study=Number($("studyHours").value)>0||Number($("studyMinutes").value)>0;
+ const dietKeys=["breakfast","lunch","dinner","enoughFood","water"];
+ const diet=dietKeys.filter(k=>document.querySelector(`[data-key="${k}"]`).checked).length;
+ const pct=Math.round((ticked+diet+(sleep?1:0)+(study?1:0))/(checks.length+dietKeys.length+2)*100);
+ $("overallBar").style.width=pct+"%";$("overallText").textContent=`आज की completion: ${pct}%`;
+}
+function renderStats(){
+ const entries=Object.entries(data).filter(([date])=>{const d=new Date(date+"T00:00:00");const diff=(d-today)/86400000;return diff<=0&&diff>-180});
+ const vals=entries.map(x=>x[1]);$("trackedDays").textContent=`${vals.length} / 180`;
+ const avg=(key)=>{const a=vals.map(v=>Number(v[key])).filter(n=>Number.isFinite(n)&&n>0);return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"0"};
+ $("avgStudy").textContent=avg("studyHours")+"h";
+ $("avgSleep").textContent=avg("sleepHours")+"h";
+ $("exerciseTotal").textContent=vals.reduce((n,v)=>n+EXERCISES.filter(([k])=>v.checks?.[k]).length,0);
+ const p=Math.min(100,Math.round(vals.length/180*100));$("sixMonthBar").style.width=p+"%";$("sixMonthText").textContent=`${p}% दिन ट्रैक किए गए`;
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener("change",updateCompletion));
+["sleepHours","studyHours","studyMinutes"].forEach(k=>$(k).addEventListener("input",updateCompletion));
+$("datePicker").addEventListener("change",e=>{save(true);selected=e.target.value||dateISO(today);load();});
+$("saveBtn").onclick=()=>save();
+$("clearBtn").onclick=()=>{if(confirm("क्या इस दिन का पूरा डेटा साफ़ करना है?")){delete data[selected];localStorage.setItem("fitnessStudy180",JSON.stringify(data));load();renderStats();$("status").textContent="इस दिन का डेटा साफ़ कर दिया गया।";}};
+$("todayBtn").onclick=()=>{save(true);selected=dateISO(today);load();};
+$("prevBtn").onclick=()=>{save(true);const d=new Date(selected+"T00:00:00");d.setDate(d.getDate()-1);selected=dateISO(d);load();};
+$("nextBtn").onclick=()=>{save(true);const d=new Date(selected+"T00:00:00");d.setDate(d.getDate()+1);selected=dateISO(d);load();};
+$("exportBtn").onclick=()=>{
+ const headers=["date",...EXERCISES.map(x=>x[0]),"breakfast","lunch","dinner","enoughFood","water","sleepHours","sleepQuality","studyHours","studyMinutes","studyNote","note"];
+ const rows=[headers.join(",")];
+ Object.keys(data).sort().forEach(date=>{const v=data[date];const vals=[date,...EXERCISES.map(([k])=>!!v.checks?.[k]),...["breakfast","lunch","dinner","enoughFood","water"].map(k=>!!v.checks?.[k]),v.sleepHours,v.sleepQuality,v.studyHours,v.studyMinutes,v.studyNote,v.note].map(x=>`"${String(x??"").replace(/"/g,'""')}"`);rows.push(vals.join(","));});
+ download("fitness-study-tracker.csv",rows.join("\n"),"text/csv");
+};
+$("backupBtn").onclick=()=>download("fitness-study-backup.json",JSON.stringify(data,null,2),"application/json");
+function download(name,content,type){const a=document.createElement("a");const u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+load();renderStats();
+</script>
+</body></html>
